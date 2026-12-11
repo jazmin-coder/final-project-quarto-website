@@ -50,10 +50,12 @@ I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records 
 | 1703168 | South – South Shore, South Chicago, East Side & South Deering |
 
 ```{r}
+#| message: false
+#| warning: false
 #remove this hashtag to view all available variables across the years
-View(pums_variables)
+#View(pums_variables)
 
-chicago_pumas_2020 <- sprintf("%05d", 3150:3169)
+chicago_pumas_2020 <- sprintf("%05d", 3150:3169) 
 
 pums2024 <- get_pums(
   state = "IL",
@@ -71,8 +73,89 @@ pums2024 <- get_pums(
     "PUMA"),  #public use microdata area
   year = 2024,
   variables_filter = list(PUMA = chicago_pumas_2020)) |> 
-  clean_names()
+  clean_names()    #using janitor to have lowercase column names
 
 head(pums2024)
 nrow(pums2024)
 ```
+## Data Cleaning
+
+I want to first check if there are any missing values then change the relevant column names to more recognizable labels. 
+```{r}
+pums2024 |> #no missing values
+  anyNA()
+
+table(pums2024$puma) #verifying all Chicago puma areas are in data
+#variables ending in 51-68: check
+```
+```{r}
+colnames(pums2024)
+
+pums_clean <- pums2024 |> 
+  rename(age = agep,
+         pov_inc_ratio = povpip,
+         citizenship = cit,
+         education = schl,
+         disability = dis,
+         employment = esr,
+         insurance = hicov,
+         race = rac1p,
+         hispanic = fhisp)
+
+colnames(pums_clean)
+```
+Next comes recoding the values for the variables that will be used in the binary classification tree model. The target is the insurance variable which will be predicted for either 0 for "no insurance" or 1 for "with insurance". The other variables were recoded for clear interpretations or grouped together for simplicity. See data dictionary page for original definitions from the 2020-2024 ACS PUMS data dictionary.
+```{r}
+#creating binary target
+pums_clean <- pums_clean |>
+  mutate(
+    insurance = case_when(
+      insurance == 2 ~ 0,
+      insurance == 1 ~ 1),
+    insurance = as.factor(insurance)) |> 
+  
+  mutate(
+    race = case_when(
+      race == "1" ~ "White",
+      race == "2" ~ "Black or African American",
+      race %in% c("3", "4", "5") ~ "American Indian or Alaska Native",
+      race == "6" ~ "Asian",
+      race == "9" ~ "Two or More Races",  
+      race %in% c("7", "8")  ~ "Other")) |> 
+  
+  mutate(
+   employment = case_when(
+      employment %in% c(1, 2) ~ "Civilian Employed",
+      employment == 3 ~ "Unemployed",
+      employment %in% c(4, 5) ~ "Armed Forces",
+      employment == 6 ~ "Not in Labor Force")) |> 
+
+  mutate(
+   education = case_when(
+      education %in% 1:15 ~ "Less than High School",
+      education %in% 16:17 ~ "High School Diploma",
+      education %in% 18:19 ~ "Some College",
+      education %in% 20:24 ~ "Higher Education")) |> 
+  
+  mutate(
+   citizenship = case_when(
+      citizenship %in% c("1", "2", "3", "4") ~ "Yes",
+      citizenship == "5" ~ "No")) |> 
+
+  mutate(
+   disability = case_when(
+      disability == 2 ~ "no disability", 
+      disability == 1 ~ "with disability")) |> 
+  
+  mutate(
+    hispanic = case_when(
+      hispanic == 0 ~ "not hispanic",
+      hispanic == 1 ~ "hispanic"
+    )
+  ) |> 
+  
+  filter(age > 18 & age < 65)
+
+cat("Rows after cleaning:", nrow(pums_clean), "\n")
+```
+
