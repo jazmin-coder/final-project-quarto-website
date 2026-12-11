@@ -3,7 +3,7 @@ project:
   output-dir: docs
 
 website:
-  title: "PA446 Final Project: "
+  title: "PA446 Final Project"
   navbar:
     left:
       - href: index.qmd

@@ -2,10 +2,45 @@
 title: "final project quarto website"
 ---
 
-This is a Quarto website.
+## Introduction
 
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+## Research Question
+
+## Data Acquisition
+
+The following libraries were used for data wrangling, creating charts, downloading census data, making tables, cleaning datasets, working with spatial data, build decision trees, and visualize decision tree diagrams, respectively.
+```{r}
+library(tidyverse)
+library(ggplot2)
+library(tidycensus)
+library(kableExtra)
+library(janitor)
+library(sf)
+library(rpart)
+library(rpart.plot)
+```
 
 ```{r}
-1 + 1
+chicago_pumas_2020 <- sprintf("%05d", 3150:3169)
+
+pums2024 <- get_pums(
+  state = "IL",
+  survey = "acs5",
+  variables = c(
+    "HICOV", #health insurance coverage
+    "AGEP",  #age
+    "RAC1P", #race
+    "ESR",  #employment
+    "DIS",  #disability
+    "SCHL",  #education
+    "CIT",  #citizenship
+    "POVPIP", #income to poverty ratio
+    "PUMA"),  #public use microdata area
+  year = 2024,
+  variables_filter = list(PUMA = chicago_pumas_2020)) |> 
+  clean_names()
+
+head(pums2024)
+nrow(pums2024)
 ```
+
