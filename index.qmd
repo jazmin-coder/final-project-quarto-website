@@ -4,12 +4,18 @@ title: "final project quarto website"
 
 ## Introduction
 
+
 ## Research Question
+
+What population groups in Chicago are most likely to lack healthcare coverage?
 
 ## Data Acquisition
 
 The following libraries were used for data wrangling, creating charts, downloading census data, making tables, cleaning datasets, working with spatial data, build decision trees, and visualize decision tree diagrams, respectively.
+
 ```{r}
+#| message: false
+#| warning: false
 library(tidyverse)
 library(ggplot2)
 library(tidycensus)
@@ -20,7 +26,33 @@ library(rpart)
 library(rpart.plot)
 ```
 
+I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records from 5 years of American Community Survey responses. Each record represents a single person, with weights to estimate population totals. The geographic areas these records are located in are called PUMA, which stands for Public Use Microdata Area, and they each contain 100,000 people. I am using [this catalog](https://www2.census.gov/geo/maps/DC2020/PUMA/st17_il/Catalog_PUMAmaps_st17.pdf "IL PUMAs") from Census.gov as a reference for Chicago-specifc PUMAs:
+
+| Entity Code | Chicago Area |
+|-----------------|-------------------------------------------------------|
+| 1703151 | Northwest – Albany Park, Norwood Park, Forest Glen, North Park & O'Hare |
+| 1703152 | North – West Ridge, Lincoln Square & North Center |
+| 1703153 | North – Uptown, Edgewater & Rogers Park |
+| 1703154 | North – Lake View & Lincoln Park |
+| 1703155 | Northwest – Logan Square, Irving Park & Avondale |
+| 1703156 | Northwest – Portage Park, Dunning & Jefferson Park |
+| 1703157 | West – Belmont Cragin, Humboldt Park, Hermosa & Montclare |
+| 1703158 | West – Austin, North Lawndale & East/West Garfield Park |
+| 1703159 | West – West Town & Near West Side |
+| 1703160 | Central – Near North Side, Loop & Near South Side |
+| 1703161 | South – Hyde Park, Grand Boulevard, Woodlawn, Douglas & Kenwood |
+| 1703162 | Southwest – New City, Lower West Side, Bridgeport & McKinley Park |
+| 1703163 | Southwest – South Lawndale, Brighton Park & Gage Park |
+| 1703164 | Southwest – Ashburn, Garfield Ridge, West Lawn, Clearing & West Elsdon |
+| 1703165 | South – Chicago Lawn, Greater Grand Crossing & West Englewood/Englewood |
+| 1703166 | Southwest – Auburn Gresham, Washington Heights, Morgan Park & Beverly |
+| 1703167 | South – Roseland, Chatham, West Pullman, Calumet Heights & Avalon Park |
+| 1703168 | South – South Shore, South Chicago, East Side & South Deering |
+
 ```{r}
+#remove this hashtag to view all available variables across the years
+View(pums_variables)
+
 chicago_pumas_2020 <- sprintf("%05d", 3150:3169)
 
 pums2024 <- get_pums(
@@ -35,6 +67,7 @@ pums2024 <- get_pums(
     "SCHL",  #education
     "CIT",  #citizenship
     "POVPIP", #income to poverty ratio
+    "FHISP",  #hispanic
     "PUMA"),  #public use microdata area
   year = 2024,
   variables_filter = list(PUMA = chicago_pumas_2020)) |> 
@@ -43,4 +76,3 @@ pums2024 <- get_pums(
 head(pums2024)
 nrow(pums2024)
 ```
-
