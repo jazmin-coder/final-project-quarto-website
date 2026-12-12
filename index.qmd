@@ -1,5 +1,7 @@
 ---
 title: "final project quarto website"
+execute:
+  message: false
 ---
 
 ## Introduction
@@ -11,7 +13,7 @@ What population groups in Chicago are most likely to lack healthcare coverage?
 
 ## Data Acquisition
 
-The following libraries were used for data wrangling, creating charts, downloading census data, making tables, cleaning datasets, working with spatial data, build decision trees, and visualize decision tree diagrams, respectively.
+The following libraries were used for data wrangling, creating charts, downloading census data, making tables, cleaning datasets, working with spatial data, build decision trees, visualize decision tree diagrams, changing number scales, and modifying charts, respectively.
 
 ```{r}
 #| message: false
@@ -24,6 +26,8 @@ library(janitor)
 library(sf)
 library(rpart)
 library(rpart.plot)
+library(scales)
+library(RColorBrewer)
 ```
 
 I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records from 5 years of American Community Survey responses. Each record represents a single person, with weights to estimate population totals. The geographic areas these records are located in are called PUMA, which stands for Public Use Microdata Area, and they each contain 100,000 people. I am using [this catalog](https://www2.census.gov/geo/maps/DC2020/PUMA/st17_il/Catalog_PUMAmaps_st17.pdf "IL PUMAs") from Census.gov as a reference for Chicago-specifc PUMAs:
@@ -50,6 +54,8 @@ I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records 
 | 1703168 | South – South Shore, South Chicago, East Side & South Deering |
 
 ```{r}
+#| echo: true
+#| output: false
 #| message: false
 #| warning: false
 #remove this hashtag to view all available variables across the years
@@ -74,10 +80,13 @@ pums2024 <- get_pums(
   year = 2024,
   variables_filter = list(PUMA = chicago_pumas_2020)) |> 
   clean_names()    #using janitor to have lowercase column names
-
+```
+Inspecting the data.
+```{r}
 head(pums2024)
 nrow(pums2024)
 ```
+
 ## Data Cleaning
 
 I want to first check if there are any missing values then change the relevant column names to more recognizable labels. 
@@ -89,7 +98,7 @@ table(pums2024$puma) #verifying all Chicago puma areas are in data
 #variables ending in 51-68: check
 ```
 ```{r}
-colnames(pums2024)
+colnames(pums2024) #before
 
 pums_clean <- pums2024 |> 
   rename(age = agep,
@@ -102,7 +111,7 @@ pums_clean <- pums2024 |>
          race = rac1p,
          hispanic = fhisp)
 
-colnames(pums_clean)
+colnames(pums_clean) #after
 ```
 Next comes recoding the values for the variables that will be used in the binary classification tree model. The target is the insurance variable which will be predicted for either 0 for "no insurance" or 1 for "with insurance". The other variables were recoded for clear interpretations or grouped together for simplicity. See data dictionary page for original definitions from the 2020-2024 ACS PUMS data dictionary.
 ```{r}
@@ -113,15 +122,15 @@ pums_clean <- pums_clean |>
       insurance == 2 ~ 0,
       insurance == 1 ~ 1),
     insurance = as.factor(insurance)) |> 
-  
+  #grouping alaska native, pacific islanders, american indian, and native hawaiians together
+  #into Other because they are small populations
   mutate(
     race = case_when(
       race == "1" ~ "White",
-      race == "2" ~ "Black or African American",
-      race %in% c("3", "4", "5") ~ "American Indian or Alaska Native",
+      race == "2" ~ "Black",
       race == "6" ~ "Asian",
       race == "9" ~ "Two or More Races",  
-      race %in% c("7", "8")  ~ "Other")) |> 
+      race %in% c(3:5, "7", "8")  ~ "Other")) |> 
   
   mutate(
    employment = case_when(
@@ -137,8 +146,8 @@ pums_clean <- pums_clean |>
       education %in% 18:19 ~ "Some College",
       education %in% 20:24 ~ "Higher Education")) |> 
   
-  mutate(
-   citizenship = case_when(
+  mutate( #included in yes are those born in US territories or from US born parents
+   citizenship = case_when( 
       citizenship %in% c("1", "2", "3", "4") ~ "Yes",
       citizenship == "5" ~ "No")) |> 
 
@@ -153,9 +162,120 @@ pums_clean <- pums_clean |>
       hispanic == 1 ~ "hispanic"
     )
   ) |> 
-  
+  #filtering to only include working age adults 
   filter(age > 18 & age < 65)
 
 cat("Rows after cleaning:", nrow(pums_clean), "\n")
+```
+## Data Exploration
+
+I want to know what the overall distribution and share of insured vs uninsured in the total population included in the Chicago areas. 
+```{r}
+total_pop <- sum(pums_clean$pwgtp)
+
+pums_clean |>
+  group_by(insurance) |>
+  summarize(
+    count = n(),
+    weighted_pop = sum(pwgtp),
+    weighted_share = weighted_pop / total_pop
+  ) |> 
+  kable(
+    caption = "Health Insurance Coverage Distribution",
+    col.names = c("Insurance", "Count", "Weighted Population", "Weighted Share"),
+    digits = 2
+  )
+```
+
+Next I want to know how close the population of Chicago is to the poverty threshold. The income-to_poverty ratio measures household income as a percentage of the federal poverty threshold. So for instance, a value of 50 means its 50% of the poverty threshold, 100 is exactly at the poverty threshold, 150 is at 150% of the poverty threshold, and so on. This is helpful to explore whether people with lower ratios are less likely to have health insurance.
+```{r, fig.align='center'}
+pums_clean |> 
+  ggplot(aes(x = pov_inc_ratio, weight = pwgtp)) +
+  geom_histogram(
+    binwidth = 10,
+    fill = "steelblue",
+    color = "white") +
+  geom_vline(
+    xintercept = 100,
+    color = "red",
+    linetype = "dashed") +
+  labs(
+    title = "Distribution of Income Relative to Poverty Level",
+    x = "Income-to-Poverty Ratio (%)",
+    y = "Number of Individuals") +
+    scale_y_continuous(labels = label_comma()) +
+    theme_minimal() +
+   theme(
+  plot.title = element_text(
+    face = "bold",
+    size = 14))
+```
+Another way to visualize the income-to-poverty ratio is by mapping the values onto Chicago boundaries. I particularly want to know what areas have the most burdened populations. I calculate the estimated population in each puma then use it to find the percentage of individuals whose income is below 200% of the federal poverty threshold. This is twice as high as the actual poverty threshold, but it still represents incomes that are near poverty.
+
+I download the 2020 Census PUMA boundaries for Illinois but filter it down to only include the Chicago PUMAS. Then I map the percents of poverty onto the Chicago map. 
+```{r fig.align='center'}
+#| message: false
+#| warning: false
+#| 
+ne_pov <- pums_clean |> 
+  group_by(puma) |>
+  summarize(
+    total_pop = sum(pwgtp),
+    pct_in_pov = sum(pwgtp[pov_inc_ratio < 200]) / total_pop
+  )
+
+ne_pumas <- tigris::pumas(state = "IL", class = "sf", cb = TRUE, year = 2020) |>
+  filter(PUMACE20 %in% chicago_pumas_2020)
+#the chicago_pumas_2020 holds the variable codes for each puma area in Chicago (see above)
+
+ne_pumas |>
+  left_join(ne_pov, join_by(PUMACE20 == puma)) |>
+  ggplot(aes(fill = pct_in_pov)) +
+   geom_sf(color = "white") +
+  scale_fill_viridis_c(
+    name = NULL,
+    option = "viridis",
+    direction = -1,
+    labels = label_percent(1)
+  ) +
+  labs(title = "Chicago population below 200% of the poverty line",
+        subtitle = "Percentage of residents in each PUMA",
+    caption = "Source: American Community Survey PUMS") +
+  theme_void() +
+  theme(
+  plot.title = element_text(
+    face = "bold",
+    size = 14),
+  plot.subtitle = element_text(
+    color = "gray40"
+  )
+)
+```
+Knowing how different races are covered by health insurance would also be helpful for identifying what groups are more vulnerable than others. However, the race variable doesn't include ethnicity, so this plot doesn't reveal as much contrast between the groups as it would if it included the Hispanic identifier. 
+```{r, fig.align='center'}
+pums_clean |>
+  group_by(race, insurance) |>
+  summarize(weighted_pop = sum(pwgtp),
+                 .groups = "drop") |>
+  mutate(percentage = weighted_pop / sum(weighted_pop) * 100) |>
+  
+  ggplot(aes(x = factor(race), y = percentage, fill = insurance)) +
+  geom_col(position = "dodge") +
+   scale_fill_discrete() +
+  scale_y_continuous(
+    labels = label_percent(scale = 1)
+  ) +
+  labs(
+    title = "Health Insurance Coverage by Race in Chicago",
+    x = NULL,
+    y = "Percentage of Population",
+    fill = "Insurance Status"
+  ) +
+  theme_minimal() +
+  theme(
+  plot.title = element_text(
+    face = "bold",
+    size = 14
+  ))
 ```
 
