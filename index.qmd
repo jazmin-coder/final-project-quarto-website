@@ -347,7 +347,7 @@ tree_model2 <- rpart(
   method = "class",                          # Classification (0 or 1)
   cp = 0.001,                                # Complexity parameter (smaller = more splits)
   maxdepth = params$tree_depth,              # Max depth (prevents overfitting)
-  minsplit = 600,                             # Min observations to split (prevents small nodes)
+  minsplit = 600,                           # Min observations to split (prevents small nodes)
   minbucket = 300                         # Min observations in a leaf (prevents tiny leaves)
 )
 ```
@@ -364,35 +364,25 @@ rpart.plot(tree_model2,
 
 ```
 
-## Determining accuracy 
+## Determining Accuracy, Sensitivity, and Specificity
 
+The accuracy measure will tell us how well the tree predicts on brand new data. 
 ```{r}
-# STEP 2: Get test accuracy (the HONEST evaluation)
-# This measures how well the tree predicts on BRAND NEW data
-# This is what matters for real-world deployment
-# This is what a city manager will actually experience
-
+##Model 1 (includes all predictors)
 test_pred <- predict(tree_model, newdata = test_data, type = "class")
 test_accuracy <- mean(as.numeric(test_pred) - 1 == test_data$insurance)
 
-cat("Test Accuracy (on data tree never saw):", round(test_accuracy * 100, 1), "%\n")
-cat("This is HONEST. This is what the model will do in production.\n\n")
+cat("Test Accuracy for Model 1:", round(test_accuracy * 100, 1), "%\n")
 
-accuracy_gap <- (train_accuracy - test_accuracy) * 100
-cat("Accuracy Gap (train - test):", round(accuracy_gap, 1), "percentage points\n")
+##Model 2 (not including race, disability, and employment)
+test_pred2 <- predict(tree_model2, newdata = test_data, type = "class")
+test_accuracy2 <- mean(as.numeric(test_pred2) - 1 == test_data$insurance)
 
-if (accuracy_gap < 5) {
-  cat("Small gap = good. The tree isn't overfitting.\n")
-} else if (accuracy_gap < 15) {
-  cat("Medium gap = some overfitting. The tree learned training noise.\n")
-} else {
-  cat("Large gap = serious overfitting. The tree memorized training data.\n")
-}
-# STEP 4: Confusion Matrix (on test data only)
-# This breaks down exactly what the tree got right and wrong
-# on the 600 test observations it has never seen
-
-cat("\nCONFUSION MATRIX (Test Data)\n")
+cat("Test Accuracy for Model 2:", round(test_accuracy2 * 100, 1), "%\n")
+```
+The Confusion Matrix will break down exactly what the trees identified correctly and incorrectly. It will show us the true negatives, false positives, false negatives, and true positives. All of these were run on test data only. The value of sensitivity catches actual positives, all the people who are actually uninsured. The specificity avoids false alarms, which in this case would represent the correctly identified insured.
+```{r}
+cat("\nCONFUSION MATRIX (Model 1)\n")
 confusion <- table(
   Actual = test_data$insurance,
   Predicted = as.numeric(test_pred) - 1
@@ -400,22 +390,60 @@ confusion <- table(
 print(confusion)
 
 # Extract counts for easier reference
-tn <- confusion[1, 1]
-fp <- confusion[1, 2]
-fn <- confusion[2, 1]
-tp <- confusion[2, 2]
+tp <- confusion[1, 1]
+fn <- confusion[1, 2]
+fp <- confusion[2, 1]
+tn <- confusion[2, 2]
 
 cat("\nBreaking it down:\n")
-cat("  True Negatives (correct 'not streetlight'):", tn, "\n")
-cat("  False Positives (wrong 'streetlight'):", fp, "\n")
-cat("  False Negatives (missed 'streetlight'):", fn, "\n")
-cat("  True Positives (correct 'streetlight'):", tp, "\n")
-
-# STEP 5: Calculate sensitivity and specificity
-# These tell you which KIND of errors the model makes
+cat("  True Positives (correct 'uninsured'):", tp, "\n")
+cat("  False Positives (wrong 'insured'):", fp, "\n")
+cat("  False Negatives (missed 'uninsured'):", fn, "\n")
+cat("  True Negatives (correct 'insured'):", tn, "\n")
 
 sensitivity <- tp / (tp + fn)
 specificity <- tn / (tn + fp)
 
+cat("  \nSensitivity:", sensitivity, "\n")
+cat("   Specificity:", specificity, "\n")
+```
+```{r}
+cat("\nCONFUSION MATRIX (Model 2)\n")
+confusion2 <- table(
+  Actual = test_data$insurance,
+  Predicted = as.numeric(test_pred2) - 1
+)
+print(confusion2)
+
+# Extract counts for easier reference
+tp <- confusion2[1, 1]
+fn <- confusion2[1, 2]
+fp <- confusion2[2, 1]
+tn <- confusion2[2, 2]
+
+cat("\nBreaking it down:\n")
+cat("  True Positives (correct 'uninsured'):", tp, "\n")
+cat("  False Positives (wrong 'insured'):", fp, "\n")
+cat("  False Negatives (missed 'uninsured'):", fn, "\n")
+cat("  True Negatives (correct 'insured'):", tn, "\n")
+
+sensitivity <- tp / (tp + fn)
+specificity <- tn / (tn + fp)
+
+cat("  \nSensitivity:", sensitivity, "\n")
+cat("   Specificity:", specificity, "\n")
 ```
 
+
+## Interpreting Models
+
+Model 1 correctly classified 89.6% of the 12,547 records in the test data, but this is only marginally better than the 89.3% from Model 2. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.
+\n
+Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population. 
+\n
+Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam's Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. 
+\n
+For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate and citizens having a 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. 
+\n The second split for Model 1 noncitizens looks at race. The group classified as 
+
+## Biases and Limitations
