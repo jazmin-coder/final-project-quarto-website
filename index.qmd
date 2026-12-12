@@ -359,7 +359,7 @@ tree_model <- rpart(
 )
 ```
 
-```{r}
+```{r, fig.align='center'}
 # Print the tree structure to see the first split
 print(tree_model)
 
@@ -388,7 +388,7 @@ tree_model2 <- rpart(
 )
 ```
 
-```{r}
+```{r, fig.align='center'}
 # Print the tree structure to see the first split
 print(tree_model2)
 
@@ -461,15 +461,15 @@ kable(
 
 \n For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate compared to citizens with 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. Interestingly enough for both models, neither disability nor hispanic classification were relevant determinants for the tree splits.
 
-\n The second split for Model 1 under noncitizens looks at race. The group classified as Other/Two or More Races has a lower insurance rate (54% vs 81% for Asian/Black/White). The tree then divides the Other/Two or More Races by education, so those with higher education have a higher predicted insurance rate.
+\n The second split for Model 1 under noncitizens looks at education. Those with higher education have a higher predicted insurance rate. Race follows in the third node for noncitizens without health insurance. The group classified as Other/Two or More Races has a lower insurance rate.
 
-\n For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment with race removed. Those noncitizens with less than high school or some college are 45% more likely to be uninsured. Then the third split looks at the income-to-poverty ratio, where 47% of those who are below 439% of the poverty threshold are more likely to be uninsured.
+\n For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment as well. The noncitizens with less than high school or some college are more likely to be uninsured than those with higher education. Now with race removed, the third split occurs at the income-to-poverty ratio, where those who are below 439% of the poverty threshold are more likely to be uninsured.
 
-\n Model 1 correctly classified 89.6% of the 12,547 records in the test data. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.
+\n Model 1 correctly classified 89.8% of the 12,547 records in the test data. Model 1 only correctly identified 16% of the uninsured population and 99% the insured population.
 
-\n Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population.
+\n Model 2 correctly identified 89.4% of the test data, while only correctly identifying 19% of the uninsured population and 99% of the insured population.
 
-\n Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam's Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (\>1000), which means a significant portion of the uninsured population could be missed.
+\n Because the difference in model accuracy is exactly 0.4%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam's Razor, that extra 0.4% of added accuracy may not be worth the model complexity. In addition to that, Model 2 caught more uninsured people (40 more) at the cost of 88 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (\>1000), which means a significant portion of the uninsured population could be missed.
 
 ```{r}
 chi_labels <- ne_pumas |>
