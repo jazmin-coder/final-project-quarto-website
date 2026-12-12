@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>final project quarto website – PA446 Final Project</title>
+<title>Exploring Health Insurance Coverage in Chicago – PA446 Final Project</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4e663f3a4ff1a491e18bd6a28adf0390.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ea8aeb23b1b8474a054c002df7a76b59.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -108,6 +108,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
 
 
 <link rel="stylesheet" href="styles.css">
@@ -149,7 +153,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">final project quarto website</li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Exploring Health Insurance Coverage in Chicago</li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -181,7 +185,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#data-cleaning" id="toc-data-cleaning" class="nav-link" data-scroll-target="#data-cleaning">Data Cleaning</a></li>
   <li><a href="#data-exploration" id="toc-data-exploration" class="nav-link" data-scroll-target="#data-exploration">Data Exploration</a></li>
   <li><a href="#splitting-train-and-test-sets" id="toc-splitting-train-and-test-sets" class="nav-link" data-scroll-target="#splitting-train-and-test-sets">Splitting Train and Test Sets</a></li>
-  <li><a href="#training-the-tree-model" id="toc-training-the-tree-model" class="nav-link" data-scroll-target="#training-the-tree-model">Training the Tree Model</a></li>
+  <li><a href="#training-tree-model-1" id="toc-training-tree-model-1" class="nav-link" data-scroll-target="#training-tree-model-1">Training Tree Model 1</a></li>
+  <li><a href="#training-tree-model-2" id="toc-training-tree-model-2" class="nav-link" data-scroll-target="#training-tree-model-2">Training Tree Model 2</a></li>
+  <li><a href="#determining-accuracy-sensitivity-and-specificity" id="toc-determining-accuracy-sensitivity-and-specificity" class="nav-link" data-scroll-target="#determining-accuracy-sensitivity-and-specificity">Determining Accuracy, Sensitivity, and Specificity</a></li>
+  <li><a href="#interpreting-models" id="toc-interpreting-models" class="nav-link" data-scroll-target="#interpreting-models">Interpreting Models</a></li>
+  <li><a href="#ethics-and-fairness" id="toc-ethics-and-fairness" class="nav-link" data-scroll-target="#ethics-and-fairness">Ethics and Fairness</a></li>
   </ul>
 </nav>
     </div>
@@ -190,7 +198,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">final project quarto website</h1>
+<h1 class="title">Exploring Health Insurance Coverage in Chicago</h1>
 </div>
 
 
@@ -209,6 +217,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Health insurance is an important factor in accessing healthcare, yet access to coverage is not equally distributed across populations. Differences in income, employment, education, age, and citizenship status can influence an individual’s ability to obtain health insurance. Understanding these differences is particularly important in a large and diverse city like Chicago, where socioeconomic conditions vary across neighborhoods and communities.</p>
+<p>This project examines health insurance coverage among Chicago residents using data from the U.S. Census Bureau’s American Community Survey (ACS) Public Use Microdata Sample (PUMS). The analysis explores how demographic, socioeconomic, and geographic characteristics are associated with health insurance coverage.</p>
+<p>Using binary classification trees, this project aims to identify which characteristics are most useful in differentiating between insured and uninsured individuals. Ultimately, this analysis seeks to provide a better understanding of health insurance disparities across Chicago’s population.</p>
 </section>
 <section id="research-question" class="level2">
 <h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
@@ -218,22 +229,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="data-acquisition">Data Acquisition</h2>
 <p>The following libraries were used for data wrangling, creating charts, downloading census data, making tables, cleaning datasets, working with spatial data, build decision trees, visualize decision tree diagrams, changing number scales, and modifying charts, respectively.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Show Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidycensus)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kableExtra)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart.plot)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(RColorBrewer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rpart.plot)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(RColorBrewer)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <p>I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records from 5 years of American Community Survey responses. Each record represents a single person, with weights to estimate population totals. The geographic areas these records are located in are called PUMA, which stands for Public Use Microdata Area, and they each contain 100,000 people. I am using <a href="https://www2.census.gov/geo/maps/DC2020/PUMA/st17_il/Catalog_PUMAmaps_st17.pdf" title="IL PUMAs">this catalog</a> from Census.gov as a reference for Chicago-specifc PUMAs:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 23%">
-<col style="width: 76%">
+<col style="width: 26%">
+<col style="width: 73%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -243,75 +258,75 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>1703151</td>
+<td>03151</td>
 <td>Northwest – Albany Park, Norwood Park, Forest Glen, North Park &amp; O’Hare</td>
 </tr>
 <tr class="even">
-<td>1703152</td>
+<td>03152</td>
 <td>North – West Ridge, Lincoln Square &amp; North Center</td>
 </tr>
 <tr class="odd">
-<td>1703153</td>
+<td>03153</td>
 <td>North – Uptown, Edgewater &amp; Rogers Park</td>
 </tr>
 <tr class="even">
-<td>1703154</td>
+<td>03154</td>
 <td>North – Lake View &amp; Lincoln Park</td>
 </tr>
 <tr class="odd">
-<td>1703155</td>
+<td>03155</td>
 <td>Northwest – Logan Square, Irving Park &amp; Avondale</td>
 </tr>
 <tr class="even">
-<td>1703156</td>
+<td>03156</td>
 <td>Northwest – Portage Park, Dunning &amp; Jefferson Park</td>
 </tr>
 <tr class="odd">
-<td>1703157</td>
+<td>03157</td>
 <td>West – Belmont Cragin, Humboldt Park, Hermosa &amp; Montclare</td>
 </tr>
 <tr class="even">
-<td>1703158</td>
+<td>03158</td>
 <td>West – Austin, North Lawndale &amp; East/West Garfield Park</td>
 </tr>
 <tr class="odd">
-<td>1703159</td>
+<td>03159</td>
 <td>West – West Town &amp; Near West Side</td>
 </tr>
 <tr class="even">
-<td>1703160</td>
+<td>03160</td>
 <td>Central – Near North Side, Loop &amp; Near South Side</td>
 </tr>
 <tr class="odd">
-<td>1703161</td>
+<td>03161</td>
 <td>South – Hyde Park, Grand Boulevard, Woodlawn, Douglas &amp; Kenwood</td>
 </tr>
 <tr class="even">
-<td>1703162</td>
+<td>03162</td>
 <td>Southwest – New City, Lower West Side, Bridgeport &amp; McKinley Park</td>
 </tr>
 <tr class="odd">
-<td>1703163</td>
+<td>03163</td>
 <td>Southwest – South Lawndale, Brighton Park &amp; Gage Park</td>
 </tr>
 <tr class="even">
-<td>1703164</td>
+<td>03164</td>
 <td>Southwest – Ashburn, Garfield Ridge, West Lawn, Clearing &amp; West Elsdon</td>
 </tr>
 <tr class="odd">
-<td>1703165</td>
+<td>03165</td>
 <td>South – Chicago Lawn, Greater Grand Crossing &amp; West Englewood/Englewood</td>
 </tr>
 <tr class="even">
-<td>1703166</td>
+<td>03166</td>
 <td>Southwest – Auburn Gresham, Washington Heights, Morgan Park &amp; Beverly</td>
 </tr>
 <tr class="odd">
-<td>1703167</td>
+<td>03167</td>
 <td>South – Roseland, Chatham, West Pullman, Calumet Heights &amp; Avalon Park</td>
 </tr>
 <tr class="even">
-<td>1703168</td>
+<td>03168</td>
 <td>South – South Shore, South Chicago, East Side &amp; South Deering</td>
 </tr>
 </tbody>
@@ -340,19 +355,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables_filter =</span> <span class="fu">list</span>(<span class="at">PUMA =</span> chicago_pumas_2020)) <span class="sc">|&gt;</span> </span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()    <span class="co">#using janitor to have lowercase column names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Inspecting the data.</p>
+<p>Inspecting the data and viewing the number of rows before cleaning.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pums2024)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 15
   serialno  sporder  wgtp pwgtp  agep povpip puma  state cit   schl  dis   esr  
   &lt;chr&gt;       &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;
-1 2020GQ00…       1     0    12    74     -1 03163 17    1     19    1     6    
-2 2020GQ00…       1     0     2    83    501 03168 17    1     22    1     6    
-3 2020GQ00…       1     0     9    27     -1 03158 17    1     16    2     6    
-4 2020GQ00…       1     0    11    18     -1 03161 17    1     18    2     6    
-5 2020GQ00…       1     0    11    74     -1 03166 17    1     22    1     6    
-6 2020GQ00…       1     0    10    18     -1 03159 17    1     18    2     6    
+1 2023HU05…       1    16    15    29    501 03166 17    1     21    2     1    
+2 2023HU05…       2    16    15    30    501 03166 17    1     21    2     1    
+3 2023HU05…       1    19    19    74    501 03156 17    1     21    2     6    
+4 2023HU05…       2    19    18    75    501 03156 17    1     08    2     6    
+5 2023HU05…       1    18    18    36    484 03161 17    5     16    2     1    
+6 2023HU05…       2    18     8    31    484 03161 17    5     21    2     1    
 # ℹ 3 more variables: hicov &lt;chr&gt;, rac1p &lt;chr&gt;, fhisp &lt;chr&gt;</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(pums2024)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -466,8 +481,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="data-exploration" class="level2">
 <h2 class="anchored" data-anchor-id="data-exploration">Data Exploration</h2>
-<p>I want to know what the overall distribution and share of insured vs uninsured in the total population included in the Chicago areas.</p>
+<p>This table shows what the overall distribution and share of insured vs uninsured in the total population included in the Chicago areas.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Show Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>total_pop <span class="ot">&lt;-</span> <span class="fu">sum</span>(pums_clean<span class="sc">$</span>pwgtp)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>pums_clean <span class="sc">|&gt;</span></span>
@@ -482,6 +499,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Insurance"</span>, <span class="st">"Count"</span>, <span class="st">"Weighted Population"</span>, <span class="st">"Weighted Share"</span>),</span>
 <span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">2</span></span>
 <span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Health Insurance Coverage Distribution</caption>
@@ -512,6 +530,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Next I want to know how close the population of Chicago is to the poverty threshold. The income-to_poverty ratio measures household income as a percentage of the federal poverty threshold. So for instance, a value of 50 means its 50% of the poverty threshold, 100 is exactly at the poverty threshold, 150 is at 150% of the poverty threshold, and so on. This is helpful to explore whether people with lower ratios are less likely to have health insurance.</p>
 <div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pums_clean <span class="sc">|&gt;</span> </span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> pov_inc_ratio, <span class="at">weight =</span> pwgtp)) <span class="sc">+</span></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(</span>
@@ -532,6 +552,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
 <span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">face =</span> <span class="st">"bold"</span>,</span>
 <span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">14</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -555,6 +576,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="co">#the chicago_pumas_2020 holds the variable codes for each puma area in Chicago (see above)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ne_pumas <span class="sc">|&gt;</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ne_pov, <span class="fu">join_by</span>(PUMACE20 <span class="sc">==</span> puma)) <span class="sc">|&gt;</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">fill =</span> pct_in_pov)) <span class="sc">+</span></span>
@@ -577,6 +600,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"gray40"</span></span>
 <span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -587,6 +611,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Knowing how different races are covered by health insurance would also be helpful for identifying what groups are more vulnerable than others. However, the race variable doesn’t include ethnicity, so this plot doesn’t reveal as much contrast between the groups as it would if it included the Hispanic identifier.</p>
 <div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>pums_clean <span class="sc">|&gt;</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(race, insurance) <span class="sc">|&gt;</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">weighted_pop =</span> <span class="fu">sum</span>(pwgtp),</span>
@@ -611,6 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">face =</span> <span class="st">"bold"</span>,</span>
 <span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">14</span></span>
 <span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -622,6 +649,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="splitting-train-and-test-sets" class="level2">
 <h2 class="anchored" data-anchor-id="splitting-train-and-test-sets">Splitting Train and Test Sets</h2>
+<p>For this section, I’ll be setting a seed to ensure reproducibility every time the code is run. The full dataset needs to be divided into a training data set and a test data set, so that the model can eventually predict outcomes with data that it has never seen before.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -653,8 +681,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> pums_clean[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="training-the-tree-model" class="level2">
-<h2 class="anchored" data-anchor-id="training-the-tree-model">Training the Tree Model</h2>
+<section id="training-tree-model-1" class="level2">
+<h2 class="anchored" data-anchor-id="training-tree-model-1">Training Tree Model 1</h2>
 <p>The predictors I am including to predict health coverage are age, income, employment, education, disability, citizenship, race, and Hispanic origin. I set the parameters to make sure the tree is detailed enough to find high risk groups but while balancing the potential for bias since the insured group is so large. The minbucket makes every group contain at least 300 people, so each group’s uninsured rate is based on enough data to be reliable. The minsplit is twice that, so the tree only splits groups big enough to produce two valid leaves.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>tree_model <span class="ot">&lt;-</span> <span class="fu">rpart</span>(</span>
@@ -677,17 +705,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 node), split, n, loss, yval, (yprob)
       * denotes terminal node
 
- 1) root 50188 5380 1 (0.10719694 0.89280306)  
-   2) citizenship=No 5916 1954 1 (0.33029074 0.66970926)  
-     4) race=Other,Two or More Races 3126 1425 1 (0.45585413 0.54414587)  
-       8) education=High School Diploma,Less than High School,Some College 2524 1235 0 (0.51069731 0.48930269)  
-        16) age&lt; 51.5 1851  821 0 (0.55645597 0.44354403)  
-          32) pov_inc_ratio&lt; 272.5 1229  490 0 (0.60130187 0.39869813) *
-          33) pov_inc_ratio&gt;=272.5 622  291 1 (0.46784566 0.53215434) *
-        17) age&gt;=51.5 673  259 1 (0.38484398 0.61515602) *
-       9) education=Higher Education 602  136 1 (0.22591362 0.77408638) *
-     5) race=Asian,Black,White 2790  529 1 (0.18960573 0.81039427) *
-   3) citizenship=Yes 44272 3426 1 (0.07738525 0.92261475) *</code></pre>
+ 1) root 50188 5420 1 (0.10799394 0.89200606)  
+   2) citizenship=No 5896 1957 1 (0.33191995 0.66808005)  
+     4) education=High School Diploma,Less than High School,Some College 3456 1551 1 (0.44878472 0.55121528)  
+       8) race=Other,Two or More Races 2489 1224 0 (0.50823624 0.49176376)  
+        16) age&lt; 49.5 1652  726 0 (0.56053269 0.43946731)  
+          32) pov_inc_ratio&lt; 272.5 1100  431 0 (0.60818182 0.39181818) *
+          33) pov_inc_ratio&gt;=272.5 552  257 1 (0.46557971 0.53442029) *
+        17) age&gt;=49.5 837  339 1 (0.40501792 0.59498208) *
+       9) race=Asian,Black,White 967  286 1 (0.29576008 0.70423992) *
+     5) education=Higher Education 2440  406 1 (0.16639344 0.83360656) *
+   3) citizenship=Yes 44292 3463 1 (0.07818568 0.92181432) *</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(tree_model,</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="dv">3</span>,                    <span class="co"># Type 3: fancy plot with percentages</span></span>
@@ -702,6 +730,209 @@ node), split, n, loss, yval, (yprob)
 </div>
 </div>
 </div>
+</section>
+<section id="training-tree-model-2" class="level2">
+<h2 class="anchored" data-anchor-id="training-tree-model-2">Training Tree Model 2</h2>
+<p>To compare and evaluate model performance and accuracy, I’ll be running a second model with the following predictors: age, income, education, citizenship, and Hispanic origin. I removed employment, race, and disability. Employment could be slightly correlated to income, and disability could be correlated to the outcome variable. I want to see if removing the race variable reprioritizes the hispanic variable. The parameters are the same.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>tree_model2 <span class="ot">&lt;-</span> <span class="fu">rpart</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  insurance <span class="sc">~</span> age <span class="sc">+</span> education <span class="sc">+</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    citizenship <span class="sc">+</span> pov_inc_ratio <span class="sc">+</span> hispanic, </span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> train_data,                         <span class="co"># Use ONLY training data</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"class"</span>,                          <span class="co"># Classification (0 or 1)</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cp =</span> <span class="fl">0.001</span>,                                <span class="co"># Complexity parameter (smaller = more splits)</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">maxdepth =</span> params<span class="sc">$</span>tree_depth,              <span class="co"># Max depth (prevents overfitting)</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">minsplit =</span> <span class="dv">600</span>,                           <span class="co"># Min observations to split (prevents small nodes)</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">minbucket =</span> <span class="dv">300</span>                         <span class="co"># Min observations in a leaf (prevents tiny leaves)</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the tree structure to see the first split</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tree_model2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>n= 50188 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+ 1) root 50188 5420 1 (0.10799394 0.89200606)  
+   2) citizenship=No 5896 1957 1 (0.33191995 0.66808005)  
+     4) education=High School Diploma,Less than High School,Some College 3506 1572 1 (0.44837422 0.55162578)  
+       8) pov_inc_ratio&lt; 439 3099 1461 1 (0.47144240 0.52855760)  
+        16) age&lt; 54.5 2521 1260 1 (0.49980167 0.50019833)  
+          32) age&gt;=24.5 2176 1022 0 (0.53033088 0.46966912) *
+          33) age&lt; 24.5 345  106 1 (0.30724638 0.69275362) *
+        17) age&gt;=54.5 578  201 1 (0.34775087 0.65224913) *
+       9) pov_inc_ratio&gt;=439 407  111 1 (0.27272727 0.72727273) *
+     5) education=Higher Education 2390  385 1 (0.16108787 0.83891213) *
+   3) citizenship=Yes 44292 3463 1 (0.07818568 0.92181432) *</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(tree_model2,</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="dv">3</span>,                    <span class="co"># Type 3: fancy plot with percentages</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">fallen.leaves =</span> <span class="cn">TRUE</span>,         <span class="co"># Leave nodes at bottom level</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">cex =</span> <span class="fl">0.9</span>,                   <span class="co"># Text size</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Decision Tree: Predicting"</span>, params<span class="sc">$</span>target_type))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="determining-accuracy-sensitivity-and-specificity" class="level2">
+<h2 class="anchored" data-anchor-id="determining-accuracy-sensitivity-and-specificity">Determining Accuracy, Sensitivity, and Specificity</h2>
+<p>The accuracy measure will tell us how well the tree predicts on brand new data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="do">##Model 1 (includes all predictors)</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>test_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(tree_model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>test_accuracy <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">as.numeric</span>(test_pred) <span class="sc">-</span> <span class="dv">1</span> <span class="sc">==</span> test_data<span class="sc">$</span>insurance)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Test Accuracy for Model 1:"</span>, <span class="fu">round</span>(test_accuracy <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"%</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Test Accuracy for Model 1: 90 %</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="do">##Model 2 (not including race, disability, and employment)</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>test_pred2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(tree_model2, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"class"</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>test_accuracy2 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">as.numeric</span>(test_pred2) <span class="sc">-</span> <span class="dv">1</span> <span class="sc">==</span> test_data<span class="sc">$</span>insurance)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Test Accuracy for Model 2:"</span>, <span class="fu">round</span>(test_accuracy2 <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"%</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Test Accuracy for Model 2: 89.8 %</code></pre>
+</div>
+</div>
+<p>The Confusion Matrix will break down exactly what the trees identified correctly and incorrectly. It will show us the true negatives, false positives, false negatives, and true positives. All of these were run on test data only. The value of sensitivity catches actual positives, all the people who are actually uninsured. The specificity avoids false alarms, which in this case would represent the correctly identified insured.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 1</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>confusion <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Actual =</span> test_data<span class="sc">$</span>insurance,</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">Predicted =</span> <span class="fu">as.numeric</span>(test_pred) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>tp1 <span class="ot">&lt;-</span> confusion[<span class="dv">1</span>, <span class="dv">1</span>]; fn1 <span class="ot">&lt;-</span> confusion[<span class="dv">1</span>, <span class="dv">2</span>]</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>fp1 <span class="ot">&lt;-</span> confusion[<span class="dv">2</span>, <span class="dv">1</span>]; tn1 <span class="ot">&lt;-</span> confusion[<span class="dv">2</span>, <span class="dv">2</span>]</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 2</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>confusion2 <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Actual =</span> test_data<span class="sc">$</span>insurance,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">Predicted =</span> <span class="fu">as.numeric</span>(test_pred2) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>tp2 <span class="ot">&lt;-</span> confusion2[<span class="dv">1</span>, <span class="dv">1</span>]; fn2 <span class="ot">&lt;-</span> confusion2[<span class="dv">1</span>, <span class="dv">2</span>]</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>fp2 <span class="ot">&lt;-</span> confusion2[<span class="dv">2</span>, <span class="dv">1</span>]; tn2 <span class="ot">&lt;-</span> confusion2[<span class="dv">2</span>, <span class="dv">2</span>]</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Combined metrics table</span></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="fu">c</span>(<span class="st">"True Positives"</span>, <span class="st">"False Positives"</span>, <span class="st">"False Negatives"</span>,</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>             <span class="st">"True Negatives"</span>, <span class="st">"Sensitivity"</span>, <span class="st">"Specificity"</span>),</span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">model1 =</span> <span class="fu">c</span>(tp1, fp1, fn1, tn1,</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a>             tp1 <span class="sc">/</span> (tp1 <span class="sc">+</span> fn1), tn1 <span class="sc">/</span> (tn1 <span class="sc">+</span> fp1)),</span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">model2 =</span> <span class="fu">c</span>(tp2, fp2, fn2, tn2,</span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>             tp2 <span class="sc">/</span> (tp2 <span class="sc">+</span> fn2), tn2 <span class="sc">/</span> (tn2 <span class="sc">+</span> fp2))</span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a>  metrics,</span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Evaluating Model 1 vs. Model 2 Performance"</span>,</span>
+<span id="cb40-26"><a href="#cb40-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Metric"</span>, <span class="st">"Model 1"</span>, <span class="st">"Model 2"</span>),</span>
+<span id="cb40-27"><a href="#cb40-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb40-28"><a href="#cb40-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb40-29"><a href="#cb40-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb40-30"><a href="#cb40-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"striped"</span>, <span class="st">"hover"</span>),</span>
+<span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="table table-striped table-hover caption-top table-sm small">
+<caption>Evaluating Model 1 vs. Model 2 Performance</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Metric</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Model 1</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Model 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">True Positives</td>
+<td style="text-align: center;">165.00</td>
+<td style="text-align: center;">279.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">False Positives</td>
+<td style="text-align: center;">108.00</td>
+<td style="text-align: center;">258.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">False Negatives</td>
+<td style="text-align: center;">1142.00</td>
+<td style="text-align: center;">1028.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">True Negatives</td>
+<td style="text-align: center;">11132.00</td>
+<td style="text-align: center;">10982.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sensitivity</td>
+<td style="text-align: center;">0.13</td>
+<td style="text-align: center;">0.21</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Specificity</td>
+<td style="text-align: center;">0.99</td>
+<td style="text-align: center;">0.98</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="interpreting-models" class="level2">
+<h2 class="anchored" data-anchor-id="interpreting-models">Interpreting Models</h2>
+<p>For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate compared to citizens with 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. Interestingly enough for both models, neither disability nor hispanic classification were relevant determinants for the tree splits.</p>
+<p>The second split for Model 1 under noncitizens looks at race. The group classified as Other/Two or More Races has a lower insurance rate (54% vs 81% for Asian/Black/White). The tree then divides the Other/Two or More Races by education, so those with higher education have a higher predicted insurance rate.</p>
+<p>For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment with race removed. Those noncitizens with less than high school or some college are 45% more likely to be uninsured. Then the third split looks at the income-to-poverty ratio, where 47% of those who are below 439% of the poverty threshold are more likely to be uninsured.</p>
+<p>Model 1 correctly classified 89.6% of the 12,547 records in the test data. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.</p>
+<p>Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population.</p>
+<p>Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam’s Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (&gt;1000), which means a significant portion of the uninsured population could be missed.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>chi_labels <span class="ot">&lt;-</span> ne_pumas <span class="sc">|&gt;</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(PUMACE20, NAMELSAD20) <span class="sc">|&gt;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(PUMACE20)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>test_data_with_pred <span class="ot">&lt;-</span> test_data <span class="sc">|&gt;</span> </span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">predicted =</span> <span class="fu">as.numeric</span>(test_pred) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(chi_labels, <span class="fu">join_by</span>(puma <span class="sc">==</span> PUMACE20))</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>target_regions <span class="ot">&lt;-</span> test_data_with_pred <span class="sc">|&gt;</span> </span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(predicted <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">|&gt;</span>              </span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(NAMELSAD20) <span class="sc">|&gt;</span> </span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">weighted_pop =</span> <span class="fu">sum</span>(pwgtp),</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">'drop'</span></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> weighted_pop <span class="sc">/</span> <span class="fu">sum</span>(weighted_pop) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(percentage)) <span class="sc">|&gt;</span>           <span class="co"># sorting by count </span></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>)  </span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(target_regions)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  NAMELSAD20                                             weighted_pop percentage
+  &lt;chr&gt;                                                         &lt;dbl&gt;      &lt;dbl&gt;
+1 Chicago City (Southwest)--South Lawndale, Brighton Pa…         2155      20.8 
+2 Chicago City (West)--Belmont Cragin, Humboldt Park, H…         1688      16.3 
+3 Chicago City (Southwest)--Ashburn, Garfield Ridge, We…         1536      14.8 
+4 Chicago City (South)--Chicago Lawn, Greater Grand Cro…          914       8.83
+5 Chicago City (Northwest)--Logan Square, Irving Park &amp;…          688       6.64</code></pre>
+</div>
+</div>
+</section>
+<section id="ethics-and-fairness" class="level2">
+<h2 class="anchored" data-anchor-id="ethics-and-fairness">Ethics and Fairness</h2>
+<p>Because the data is imbalanced, the results are biased. About 87% of Chicago adults in the sample are insured and 13% are uninsured. The models looked accurate by predicting “insured” for almost everyone, but the models were also evaluated by sensitivity and precision instead of accuracy alone. There were many false negatives for both models which suggest that important factors could be missing from the data, such as employment type, language or accessibility barriers, and awareness of enrollment options.</p>
+<p>Citizenship was the strongest predictor, which raises an ethical concern about using it to identify subgroups. It could stigmatize noncitizen communities if misused, and considering the current political climate, it would be necessary to weigh the cost of outreach if it means potentially putting lives at risk. I considered removing the citizenship variable out of the model, but the tree basically reduced to a single node, which did not have a lot of predictive power. Privacy of individuals is also protected as a data design measure. PUMS identifies geography only at the PUMA level, where each area has at least 100,000 people and contains several community areas, so no individual can be located. The tradeoff is that the findings describe broad areas and demographic groups, not specific neighborhoods.</p>
+<p>Despite these limits, the study shows which groups face the highest coverage gaps (for example, lower-income noncitizens with less education) and could help health departments and enrollment navigators prioritize outreach. Future work could add community-level data, employer characteristics, and cross-validation to quantify uncertainty.</p>
 
 
 </section>

@@ -1,11 +1,16 @@
 ---
-title: "final project quarto website"
+title: "Exploring Health Insurance Coverage in Chicago"
 execute:
   message: false
 ---
 
 ## Introduction
 
+Health insurance is an important factor in accessing healthcare, yet access to coverage is not equally distributed across populations. Differences in income, employment, education, age, and citizenship status can influence an individual's ability to obtain health insurance. Understanding these differences is particularly important in a large and diverse city like Chicago, where socioeconomic conditions vary across neighborhoods and communities.
+
+This project examines health insurance coverage among Chicago residents using data from the U.S. Census Bureau's American Community Survey (ACS) Public Use Microdata Sample (PUMS). The analysis explores how demographic, socioeconomic, and geographic characteristics are associated with health insurance coverage.
+
+Using binary classification trees, this project aims to identify which characteristics are most useful in differentiating between insured and uninsured individuals. Ultimately, this analysis seeks to provide a better understanding of health insurance disparities across Chicago's population.
 
 ## Research Question
 
@@ -18,10 +23,13 @@ The following libraries were used for data wrangling, creating charts, downloadi
 ```{r}
 #| message: false
 #| warning: false
+#| code-fold: true
+#| code-summary: "Show Code"
 library(tidyverse)
 library(ggplot2)
 library(tidycensus)
 library(kableExtra)
+library(knitr)
 library(janitor)
 library(sf)
 library(rpart)
@@ -33,25 +41,25 @@ library(RColorBrewer)
 I used the 2020-2024 5-year Public Use Microdata Area Survey, which has records from 5 years of American Community Survey responses. Each record represents a single person, with weights to estimate population totals. The geographic areas these records are located in are called PUMA, which stands for Public Use Microdata Area, and they each contain 100,000 people. I am using [this catalog](https://www2.census.gov/geo/maps/DC2020/PUMA/st17_il/Catalog_PUMAmaps_st17.pdf "IL PUMAs") from Census.gov as a reference for Chicago-specifc PUMAs:
 
 | Entity Code | Chicago Area |
-|-----------------|-------------------------------------------------------|
-| 1703151 | Northwest – Albany Park, Norwood Park, Forest Glen, North Park & O'Hare |
-| 1703152 | North – West Ridge, Lincoln Square & North Center |
-| 1703153 | North – Uptown, Edgewater & Rogers Park |
-| 1703154 | North – Lake View & Lincoln Park |
-| 1703155 | Northwest – Logan Square, Irving Park & Avondale |
-| 1703156 | Northwest – Portage Park, Dunning & Jefferson Park |
-| 1703157 | West – Belmont Cragin, Humboldt Park, Hermosa & Montclare |
-| 1703158 | West – Austin, North Lawndale & East/West Garfield Park |
-| 1703159 | West – West Town & Near West Side |
-| 1703160 | Central – Near North Side, Loop & Near South Side |
-| 1703161 | South – Hyde Park, Grand Boulevard, Woodlawn, Douglas & Kenwood |
-| 1703162 | Southwest – New City, Lower West Side, Bridgeport & McKinley Park |
-| 1703163 | Southwest – South Lawndale, Brighton Park & Gage Park |
-| 1703164 | Southwest – Ashburn, Garfield Ridge, West Lawn, Clearing & West Elsdon |
-| 1703165 | South – Chicago Lawn, Greater Grand Crossing & West Englewood/Englewood |
-| 1703166 | Southwest – Auburn Gresham, Washington Heights, Morgan Park & Beverly |
-| 1703167 | South – Roseland, Chatham, West Pullman, Calumet Heights & Avalon Park |
-| 1703168 | South – South Shore, South Chicago, East Side & South Deering |
+|-------------------|-----------------------------------------------------|
+| 03151 | Northwest – Albany Park, Norwood Park, Forest Glen, North Park & O'Hare |
+| 03152 | North – West Ridge, Lincoln Square & North Center |
+| 03153 | North – Uptown, Edgewater & Rogers Park |
+| 03154 | North – Lake View & Lincoln Park |
+| 03155 | Northwest – Logan Square, Irving Park & Avondale |
+| 03156 | Northwest – Portage Park, Dunning & Jefferson Park |
+| 03157 | West – Belmont Cragin, Humboldt Park, Hermosa & Montclare |
+| 03158 | West – Austin, North Lawndale & East/West Garfield Park |
+| 03159 | West – West Town & Near West Side |
+| 03160 | Central – Near North Side, Loop & Near South Side |
+| 03161 | South – Hyde Park, Grand Boulevard, Woodlawn, Douglas & Kenwood |
+| 03162 | Southwest – New City, Lower West Side, Bridgeport & McKinley Park |
+| 03163 | Southwest – South Lawndale, Brighton Park & Gage Park |
+| 03164 | Southwest – Ashburn, Garfield Ridge, West Lawn, Clearing & West Elsdon |
+| 03165 | South – Chicago Lawn, Greater Grand Crossing & West Englewood/Englewood |
+| 03166 | Southwest – Auburn Gresham, Washington Heights, Morgan Park & Beverly |
+| 03167 | South – Roseland, Chatham, West Pullman, Calumet Heights & Avalon Park |
+| 03168 | South – South Shore, South Chicago, East Side & South Deering |
 
 ```{r}
 #| echo: true
@@ -81,7 +89,9 @@ pums2024 <- get_pums(
   variables_filter = list(PUMA = chicago_pumas_2020)) |> 
   clean_names()    #using janitor to have lowercase column names
 ```
-Inspecting the data.
+
+Inspecting the data and viewing the number of rows before cleaning.
+
 ```{r}
 head(pums2024)
 nrow(pums2024)
@@ -89,7 +99,8 @@ nrow(pums2024)
 
 ## Data Cleaning
 
-I want to first check if there are any missing values then change the relevant column names to more recognizable labels. 
+I want to first check if there are any missing values then change the relevant column names to more recognizable labels.
+
 ```{r}
 pums2024 |> #no missing values
   anyNA()
@@ -97,6 +108,7 @@ pums2024 |> #no missing values
 table(pums2024$puma) #verifying all Chicago puma areas are in data
 #variables ending in 51-68: check
 ```
+
 ```{r}
 colnames(pums2024) #before
 
@@ -113,7 +125,9 @@ pums_clean <- pums2024 |>
 
 colnames(pums_clean) #after
 ```
+
 Next comes recoding the values for the variables that will be used in the binary classification tree model. The target is the insurance variable which will be predicted for either 0 for "no insurance" or 1 for "with insurance". The other variables were recoded for clear interpretations or grouped together for simplicity. See data dictionary page for original definitions from the 2020-2024 ACS PUMS data dictionary.
+
 ```{r}
 #creating binary target
 pums_clean <- pums_clean |>
@@ -167,10 +181,14 @@ pums_clean <- pums_clean |>
 
 cat("Rows after cleaning:", nrow(pums_clean), "\n")
 ```
+
 ## Data Exploration
 
-I want to know what the overall distribution and share of insured vs uninsured in the total population included in the Chicago areas. 
+This table shows what the overall distribution and share of insured vs uninsured in the total population included in the Chicago areas.
+
 ```{r}
+#| code-fold: true
+#| code-summary: "Show Code"
 total_pop <- sum(pums_clean$pwgtp)
 
 pums_clean |>
@@ -188,7 +206,10 @@ pums_clean |>
 ```
 
 Next I want to know how close the population of Chicago is to the poverty threshold. The income-to_poverty ratio measures household income as a percentage of the federal poverty threshold. So for instance, a value of 50 means its 50% of the poverty threshold, 100 is exactly at the poverty threshold, 150 is at 150% of the poverty threshold, and so on. This is helpful to explore whether people with lower ratios are less likely to have health insurance.
+
 ```{r, fig.align='center'}
+#| code-fold: true
+#| code-summary: "Show Code"
 pums_clean |> 
   ggplot(aes(x = pov_inc_ratio, weight = pwgtp)) +
   geom_histogram(
@@ -210,9 +231,11 @@ pums_clean |>
     face = "bold",
     size = 14))
 ```
+
 Another way to visualize the income-to-poverty ratio is by mapping the values onto Chicago boundaries. I particularly want to know what areas have the most burdened populations. I calculate the estimated population in each puma then use it to find the percentage of individuals whose income is below 200% of the federal poverty threshold. This is twice as high as the actual poverty threshold, but it still represents incomes that are near poverty.
 
-I download the 2020 Census PUMA boundaries for Illinois but filter it down to only include the Chicago PUMAS. Then I map the percents of poverty onto the Chicago map. 
+I download the 2020 Census PUMA boundaries for Illinois but filter it down to only include the Chicago PUMAS. Then I map the percents of poverty onto the Chicago map.
+
 ```{r fig.align='center'}
 #| echo: true
 #| output: false
@@ -232,6 +255,8 @@ ne_pumas <- tigris::pumas(state = "IL", class = "sf", cb = TRUE, year = 2020) |>
 ```
 
 ```{r fig.align='center'}
+#| code-fold: true
+#| code-summary: "Show Code"
 ne_pumas |>
   left_join(ne_pov, join_by(PUMACE20 == puma)) |>
   ggplot(aes(fill = pct_in_pov)) +
@@ -255,8 +280,12 @@ ne_pumas |>
   )
 )
 ```
-Knowing how different races are covered by health insurance would also be helpful for identifying what groups are more vulnerable than others. However, the race variable doesn't include ethnicity, so this plot doesn't reveal as much contrast between the groups as it would if it included the Hispanic identifier. 
+
+Knowing how different races are covered by health insurance would also be helpful for identifying what groups are more vulnerable than others. However, the race variable doesn't include ethnicity, so this plot doesn't reveal as much contrast between the groups as it would if it included the Hispanic identifier.
+
 ```{r, fig.align='center'}
+#| code-fold: true
+#| code-summary: "Show Code"
 pums_clean |>
   group_by(race, insurance) |>
   summarize(weighted_pop = sum(pwgtp),
@@ -282,7 +311,11 @@ pums_clean |>
     size = 14
   ))
 ```
+
 ## Splitting Train and Test Sets
+
+For this section, I'll be setting a seed to ensure reproducibility every time the code is run. The full dataset needs to be divided into a training data set and a test data set, so that the model can eventually predict outcomes with data that it has never seen before.
+
 ```{r}
 set.seed(42)
 
@@ -307,11 +340,12 @@ cat("Test set size:", n - length(train_idx), "\n")
 # test_data gets all OTHER rows (the minus sign means "exclude")
 train_data <- pums_clean[train_idx, ]
 test_data <- pums_clean[-train_idx, ]
-
 ```
+
 ## Training Tree Model 1
 
 The predictors I am including to predict health coverage are age, income, employment, education, disability, citizenship, race, and Hispanic origin. I set the parameters to make sure the tree is detailed enough to find high risk groups but while balancing the potential for bias since the insured group is so large. The minbucket makes every group contain at least 300 people, so each group's uninsured rate is based on enough data to be reliable. The minsplit is twice that, so the tree only splits groups big enough to produce two valid leaves.
+
 ```{r}
 tree_model <- rpart(
   insurance ~ age + race + employment + education + disability +
@@ -336,9 +370,11 @@ rpart.plot(tree_model,
            main = paste("Decision Tree: Predicting", params$target_type))
 
 ```
+
 ## Training Tree Model 2
 
 To compare and evaluate model performance and accuracy, I'll be running a second model with the following predictors: age, income, education, citizenship, and Hispanic origin. I removed employment, race, and disability. Employment could be slightly correlated to income, and disability could be correlated to the outcome variable. I want to see if removing the race variable reprioritizes the hispanic variable. The parameters are the same.
+
 ```{r}
 tree_model2 <- rpart(
   insurance ~ age + education +
@@ -366,7 +402,8 @@ rpart.plot(tree_model2,
 
 ## Determining Accuracy, Sensitivity, and Specificity
 
-The accuracy measure will tell us how well the tree predicts on brand new data. 
+The accuracy measure will tell us how well the tree predicts on brand new data.
+
 ```{r}
 ##Model 1 (includes all predictors)
 test_pred <- predict(tree_model, newdata = test_data, type = "class")
@@ -380,70 +417,89 @@ test_accuracy2 <- mean(as.numeric(test_pred2) - 1 == test_data$insurance)
 
 cat("Test Accuracy for Model 2:", round(test_accuracy2 * 100, 1), "%\n")
 ```
+
 The Confusion Matrix will break down exactly what the trees identified correctly and incorrectly. It will show us the true negatives, false positives, false negatives, and true positives. All of these were run on test data only. The value of sensitivity catches actual positives, all the people who are actually uninsured. The specificity avoids false alarms, which in this case would represent the correctly identified insured.
+
 ```{r}
-cat("\nCONFUSION MATRIX (Model 1)\n")
-confusion <- table(
-  Actual = test_data$insurance,
-  Predicted = as.numeric(test_pred) - 1
+#| code-fold: true
+#| code-summary: "Show Code"
+# Model 1
+confusion <- table(Actual = test_data$insurance,
+                   Predicted = as.numeric(test_pred) - 1)
+tp1 <- confusion[1, 1]; fn1 <- confusion[1, 2]
+fp1 <- confusion[2, 1]; tn1 <- confusion[2, 2]
+
+# Model 2
+confusion2 <- table(Actual = test_data$insurance,
+                    Predicted = as.numeric(test_pred2) - 1)
+tp2 <- confusion2[1, 1]; fn2 <- confusion2[1, 2]
+fp2 <- confusion2[2, 1]; tn2 <- confusion2[2, 2]
+
+# Combined metrics table
+metrics <- data.frame(
+  metric = c("True Positives", "False Positives", "False Negatives",
+             "True Negatives", "Sensitivity", "Specificity"),
+  model1 = c(tp1, fp1, fn1, tn1,
+             tp1 / (tp1 + fn1), tn1 / (tn1 + fp1)),
+  model2 = c(tp2, fp2, fn2, tn2,
+             tp2 / (tp2 + fn2), tn2 / (tn2 + fp2))
 )
-print(confusion)
 
-# Extract counts for easier reference
-tp <- confusion[1, 1]
-fn <- confusion[1, 2]
-fp <- confusion[2, 1]
-tn <- confusion[2, 2]
-
-cat("\nBreaking it down:\n")
-cat("  True Positives (correct 'uninsured'):", tp, "\n")
-cat("  False Positives (wrong 'insured'):", fp, "\n")
-cat("  False Negatives (missed 'uninsured'):", fn, "\n")
-cat("  True Negatives (correct 'insured'):", tn, "\n")
-
-sensitivity <- tp / (tp + fn)
-specificity <- tn / (tn + fp)
-
-cat("  \nSensitivity:", sensitivity, "\n")
-cat("   Specificity:", specificity, "\n")
+kable(
+  metrics,
+  caption = "Evaluating Model 1 vs. Model 2 Performance",
+  col.names = c("Metric", "Model 1", "Model 2"),
+  digits = 2,
+  align = c("l", "c", "c")) |>
+  kable_styling(
+    bootstrap_options = c("striped", "hover"),
+    full_width = FALSE,
+    position = "center")
 ```
-```{r}
-cat("\nCONFUSION MATRIX (Model 2)\n")
-confusion2 <- table(
-  Actual = test_data$insurance,
-  Predicted = as.numeric(test_pred2) - 1
-)
-print(confusion2)
-
-# Extract counts for easier reference
-tp <- confusion2[1, 1]
-fn <- confusion2[1, 2]
-fp <- confusion2[2, 1]
-tn <- confusion2[2, 2]
-
-cat("\nBreaking it down:\n")
-cat("  True Positives (correct 'uninsured'):", tp, "\n")
-cat("  False Positives (wrong 'insured'):", fp, "\n")
-cat("  False Negatives (missed 'uninsured'):", fn, "\n")
-cat("  True Negatives (correct 'insured'):", tn, "\n")
-
-sensitivity <- tp / (tp + fn)
-specificity <- tn / (tn + fp)
-
-cat("  \nSensitivity:", sensitivity, "\n")
-cat("   Specificity:", specificity, "\n")
-```
-
 
 ## Interpreting Models
 
-Model 1 correctly classified 89.6% of the 12,547 records in the test data, but this is only marginally better than the 89.3% from Model 2. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.
-\n
-Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population. 
-\n
-Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam's Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. 
-\n
-For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate and citizens having a 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. 
-\n The second split for Model 1 noncitizens looks at race. The group classified as 
+\n For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate compared to citizens with 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. Interestingly enough for both models, neither disability nor hispanic classification were relevant determinants for the tree splits.
 
-## Biases and Limitations
+\n The second split for Model 1 under noncitizens looks at race. The group classified as Other/Two or More Races has a lower insurance rate (54% vs 81% for Asian/Black/White). The tree then divides the Other/Two or More Races by education, so those with higher education have a higher predicted insurance rate.
+
+\n For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment with race removed. Those noncitizens with less than high school or some college are 45% more likely to be uninsured. Then the third split looks at the income-to-poverty ratio, where 47% of those who are below 439% of the poverty threshold are more likely to be uninsured.
+
+\n Model 1 correctly classified 89.6% of the 12,547 records in the test data. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.
+
+\n Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population.
+
+\n Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam's Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (\>1000), which means a significant portion of the uninsured population could be missed.
+
+```{r}
+chi_labels <- ne_pumas |>
+  st_drop_geometry() |>
+  select(PUMACE20, NAMELSAD20) |>
+  arrange(PUMACE20)
+
+test_data_with_pred <- test_data |> 
+  mutate(predicted = as.numeric(test_pred) - 1) |> 
+  left_join(chi_labels, join_by(puma == PUMACE20))
+
+target_regions <- test_data_with_pred |> 
+  filter(predicted == 0) |>              
+  group_by(NAMELSAD20) |> 
+  summarise(
+    weighted_pop = sum(pwgtp),
+    .groups = 'drop'
+  ) |> 
+  mutate(
+    percentage = weighted_pop / sum(weighted_pop) * 100) |> 
+  arrange(desc(percentage)) |>           # sorting by count 
+  head(5)  
+
+print(target_regions)
+```
+
+## Ethics and Fairness
+
+Because the data is imbalanced, the results are biased. About 87% of Chicago adults in the sample are insured and 13% are uninsured. The models looked accurate by predicting "insured" for almost everyone, but the models were also evaluated by sensitivity and precision instead of accuracy alone. There were many false negatives for both models which suggest that important factors could be missing from the data, such as employment type, language or accessibility barriers, and awareness of enrollment options.
+
+Citizenship was the strongest predictor, which raises an ethical concern about using it to identify subgroups. It could stigmatize noncitizen communities if misused, and considering the current political climate, it would be necessary to weigh the cost of outreach if it means potentially putting lives at risk. I considered removing the citizenship variable out of the model, but the tree basically reduced to a single node, which did not have a lot of predictive power. Privacy of individuals is also protected as a data design measure. PUMS identifies geography only at the PUMA level, where each area has at least 100,000 people and contains several community areas, so no individual can be located. The tradeoff is that the findings describe broad areas and demographic groups, not specific neighborhoods.
+
+Despite these limits, the study shows which groups face the highest coverage gaps (for example, lower-income noncitizens with less education) and could help health departments and enrollment navigators prioritize outreach. Future work could add community-level data, employer characteristics, and cross-validation to quantify uncertainty.

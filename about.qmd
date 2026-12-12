@@ -1,9 +1,123 @@
 ---
-title: "About"
+title: "PUMS Data Dictionary 2020-2024"
 ---
 
-About this site
+<https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2020-2024.pdf>
 
-```{r}
-1 + 1
-```
+1.  RAC1P (categorical): Recoded detailed race code
+
+- 1 .White alone
+
+- 2 .Black or African American alone
+
+- 3 .American Indian alone
+
+- 4 .Alaska Native alone
+
+- 5 .American Indian and Alaska Native tribes specified; or .American Indian or Alaska Native, not specified and no other .races
+
+- 6 .Asian alone
+
+- 7 .Native Hawaiian and Other Pacific Islander alone
+
+- 8 .Some Other Race alone
+
+- 9 .Two or More Races
+
+2.  AGEP (Numeric/interval): Age
+
+- 1..99 .1 to 99 years (Top-coded)
+
+3.  ESR (categorical): Employment status recode
+
+- b .N/A (less than 16 years old)
+- 1 .Civilian employed, at work
+- 2 .Civilian employed, with a job but not at work
+- 3 .Unemployed
+- 4 .Armed forces, at work
+- 5 .Armed forces, with a job but not at work
+- 6 .Not in labor force
+
+4.  DIS (bianry): Disability recode
+
+- 1 .With a disability
+
+- 2 .Without a disability
+
+5.  SCHL (ordinal): Educational attainment
+
+- bb .N/A (less than 3 years old)
+
+- 01 .No schooling completed
+
+- 02 .Nursery school, preschool
+
+- 03 .Kindergarten
+
+- 04 .Grade 1
+
+- 05 .Grade 2
+
+- 06 .Grade 3
+
+- 07 .Grade 4
+
+- 08 .Grade 5
+
+- 09 .Grade 6
+
+- 10 .Grade 7
+
+- 11 .Grade 8
+
+- 12 .Grade 9
+
+- 13 .Grade 10
+
+- 14 .Grade 11
+
+- 15 .12th grade - no diploma
+
+- 16 .Regular high school diploma
+
+- 17 .GED or alternative credential
+
+- 18 .Some college, but less than 1 year
+
+- 19 .1 or more years of college credit, no degree
+
+- 20 .Associate's degree
+
+- 21 .Bachelor's degree
+
+- 22 .Master's degree
+
+- 23 .Professional degree beyond a bachelor's degree
+
+- 24 .Doctorate degree
+
+6.  CIT (Categorical): Citizenship status
+
+- 1 .Born in the U.S.
+
+- 2 .Born in Puerto Rico, Guam, the U.S. Virgin Islands, or the .Northern Marianas
+
+- 3 .Born abroad of U.S. citizen parent or parents
+
+- 4 .U.S. citizen by naturalization
+
+- 5 .Not a citizen of the U.S.
+
+7.  HICOV (Character): Health insurance coverage recode
+
+- 1 .With health insurance coverage
+
+- 2 .No health insurance coverage
+
+8.  POVPIP (Numeric): Income-to-poverty ratio recode
+
+- bbb .N/A (individuals who are under 15 and are either living in a housing unit but are unrelated to the householder or are living in select group quarters)
+
+- 0..500 .Below 501 percent
+
+-  501 .501 percent or more
