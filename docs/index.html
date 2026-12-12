@@ -140,7 +140,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
-<span class="menu-text">About</span></a>
+<span class="menu-text">Data Dictionary</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -362,12 +362,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 6 × 15
   serialno  sporder  wgtp pwgtp  agep povpip puma  state cit   schl  dis   esr  
   &lt;chr&gt;       &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;
-1 2023HU05…       1    16    15    29    501 03166 17    1     21    2     1    
-2 2023HU05…       2    16    15    30    501 03166 17    1     21    2     1    
-3 2023HU05…       1    19    19    74    501 03156 17    1     21    2     6    
-4 2023HU05…       2    19    18    75    501 03156 17    1     08    2     6    
-5 2023HU05…       1    18    18    36    484 03161 17    5     16    2     1    
-6 2023HU05…       2    18     8    31    484 03161 17    5     21    2     1    
+1 2020GQ00…       1     0    12    74     -1 03163 17    1     19    1     6    
+2 2020GQ00…       1     0     2    83    501 03168 17    1     22    1     6    
+3 2020GQ00…       1     0     9    27     -1 03158 17    1     16    2     6    
+4 2020GQ00…       1     0    11    18     -1 03161 17    1     18    2     6    
+5 2020GQ00…       1     0    11    74     -1 03166 17    1     22    1     6    
+6 2020GQ00…       1     0    10    18     -1 03159 17    1     18    2     6    
 # ℹ 3 more variables: hicov &lt;chr&gt;, rac1p &lt;chr&gt;, fhisp &lt;chr&gt;</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(pums2024)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -696,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">minbucket =</span> <span class="dv">300</span>                         <span class="co"># Min observations in a leaf (prevents tiny leaves)</span></span>
 <span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the tree structure to see the first split</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tree_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -705,17 +705,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 node), split, n, loss, yval, (yprob)
       * denotes terminal node
 
- 1) root 50188 5420 1 (0.10799394 0.89200606)  
-   2) citizenship=No 5896 1957 1 (0.33191995 0.66808005)  
-     4) education=High School Diploma,Less than High School,Some College 3456 1551 1 (0.44878472 0.55121528)  
-       8) race=Other,Two or More Races 2489 1224 0 (0.50823624 0.49176376)  
-        16) age&lt; 49.5 1652  726 0 (0.56053269 0.43946731)  
-          32) pov_inc_ratio&lt; 272.5 1100  431 0 (0.60818182 0.39181818) *
-          33) pov_inc_ratio&gt;=272.5 552  257 1 (0.46557971 0.53442029) *
-        17) age&gt;=49.5 837  339 1 (0.40501792 0.59498208) *
-       9) race=Asian,Black,White 967  286 1 (0.29576008 0.70423992) *
-     5) education=Higher Education 2440  406 1 (0.16639344 0.83360656) *
-   3) citizenship=Yes 44292 3463 1 (0.07818568 0.92181432) *</code></pre>
+ 1) root 50188 5380 1 (0.10719694 0.89280306)  
+   2) citizenship=No 5916 1954 1 (0.33029074 0.66970926)  
+     4) race=Other,Two or More Races 3126 1425 1 (0.45585413 0.54414587)  
+       8) education=High School Diploma,Less than High School,Some College 2524 1235 0 (0.51069731 0.48930269)  
+        16) age&lt; 51.5 1851  821 0 (0.55645597 0.44354403)  
+          32) pov_inc_ratio&lt; 272.5 1229  490 0 (0.60130187 0.39869813) *
+          33) pov_inc_ratio&gt;=272.5 622  291 1 (0.46784566 0.53215434) *
+        17) age&gt;=51.5 673  259 1 (0.38484398 0.61515602) *
+       9) education=Higher Education 602  136 1 (0.22591362 0.77408638) *
+     5) race=Asian,Black,White 2790  529 1 (0.18960573 0.81039427) *
+   3) citizenship=Yes 44272 3426 1 (0.07738525 0.92261475) *</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(tree_model,</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="dv">3</span>,                    <span class="co"># Type 3: fancy plot with percentages</span></span>
@@ -723,9 +723,9 @@ node), split, n, loss, yval, (yprob)
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">cex =</span> <span class="fl">0.9</span>,                   <span class="co"># Text size</span></span>
 <span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Decision Tree: Predicting"</span>, params<span class="sc">$</span>target_type))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -746,7 +746,7 @@ node), split, n, loss, yval, (yprob)
 <span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">minbucket =</span> <span class="dv">300</span>                         <span class="co"># Min observations in a leaf (prevents tiny leaves)</span></span>
 <span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the tree structure to see the first split</span></span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tree_model2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -755,17 +755,17 @@ node), split, n, loss, yval, (yprob)
 node), split, n, loss, yval, (yprob)
       * denotes terminal node
 
- 1) root 50188 5420 1 (0.10799394 0.89200606)  
-   2) citizenship=No 5896 1957 1 (0.33191995 0.66808005)  
-     4) education=High School Diploma,Less than High School,Some College 3506 1572 1 (0.44837422 0.55162578)  
-       8) pov_inc_ratio&lt; 439 3099 1461 1 (0.47144240 0.52855760)  
-        16) age&lt; 54.5 2521 1260 1 (0.49980167 0.50019833)  
-          32) age&gt;=24.5 2176 1022 0 (0.53033088 0.46966912) *
-          33) age&lt; 24.5 345  106 1 (0.30724638 0.69275362) *
-        17) age&gt;=54.5 578  201 1 (0.34775087 0.65224913) *
-       9) pov_inc_ratio&gt;=439 407  111 1 (0.27272727 0.72727273) *
-     5) education=Higher Education 2390  385 1 (0.16108787 0.83891213) *
-   3) citizenship=Yes 44292 3463 1 (0.07818568 0.92181432) *</code></pre>
+ 1) root 50188 5380 1 (0.10719694 0.89280306)  
+   2) citizenship=No 5916 1954 1 (0.33029074 0.66970926)  
+     4) education=High School Diploma,Less than High School,Some College 3521 1576 1 (0.44760011 0.55239989)  
+       8) pov_inc_ratio&lt; 439 3102 1468 1 (0.47324307 0.52675693)  
+        16) age&lt; 54.5 2536 1259 0 (0.50354890 0.49645110)  
+          32) age&gt;=24.5 2197 1032 0 (0.53026855 0.46973145) *
+          33) age&lt; 24.5 339  112 1 (0.33038348 0.66961652) *
+        17) age&gt;=54.5 566  191 1 (0.33745583 0.66254417) *
+       9) pov_inc_ratio&gt;=439 419  108 1 (0.25775656 0.74224344) *
+     5) education=Higher Education 2395  378 1 (0.15782881 0.84217119) *
+   3) citizenship=Yes 44272 3426 1 (0.07738525 0.92261475) *</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rpart.plot</span>(tree_model2,</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="dv">3</span>,                    <span class="co"># Type 3: fancy plot with percentages</span></span>
@@ -773,9 +773,9 @@ node), split, n, loss, yval, (yprob)
 <span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">cex =</span> <span class="fl">0.9</span>,                   <span class="co"># Text size</span></span>
 <span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Decision Tree: Predicting"</span>, params<span class="sc">$</span>target_type))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -791,7 +791,7 @@ node), split, n, loss, yval, (yprob)
 <span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Test Accuracy for Model 1:"</span>, <span class="fu">round</span>(test_accuracy <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"%</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Test Accuracy for Model 1: 90 %</code></pre>
+<pre><code>Test Accuracy for Model 1: 89.6 %</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="do">##Model 2 (not including race, disability, and employment)</span></span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>test_pred2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(tree_model2, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"class"</span>)</span>
@@ -799,7 +799,7 @@ node), split, n, loss, yval, (yprob)
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Test Accuracy for Model 2:"</span>, <span class="fu">round</span>(test_accuracy2 <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"%</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Test Accuracy for Model 2: 89.8 %</code></pre>
+<pre><code>Test Accuracy for Model 2: 89.4 %</code></pre>
 </div>
 </div>
 <p>The Confusion Matrix will break down exactly what the trees identified correctly and incorrectly. It will show us the true negatives, false positives, false negatives, and true positives. All of these were run on test data only. The value of sensitivity catches actual positives, all the people who are actually uninsured. The specificity avoids false alarms, which in this case would represent the correctly identified insured.</p>
@@ -852,28 +852,28 @@ node), split, n, loss, yval, (yprob)
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">True Positives</td>
-<td style="text-align: center;">165.00</td>
-<td style="text-align: center;">279.00</td>
+<td style="text-align: center;">149.00</td>
+<td style="text-align: center;">265.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">False Positives</td>
-<td style="text-align: center;">108.00</td>
-<td style="text-align: center;">258.00</td>
+<td style="text-align: center;">110.00</td>
+<td style="text-align: center;">243.00</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">False Negatives</td>
-<td style="text-align: center;">1142.00</td>
-<td style="text-align: center;">1028.00</td>
+<td style="text-align: center;">1198.00</td>
+<td style="text-align: center;">1082.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">True Negatives</td>
-<td style="text-align: center;">11132.00</td>
-<td style="text-align: center;">10982.00</td>
+<td style="text-align: center;">11090.00</td>
+<td style="text-align: center;">10957.00</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Sensitivity</td>
-<td style="text-align: center;">0.13</td>
-<td style="text-align: center;">0.21</td>
+<td style="text-align: center;">0.11</td>
+<td style="text-align: center;">0.20</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Specificity</td>
@@ -888,11 +888,11 @@ node), split, n, loss, yval, (yprob)
 <section id="interpreting-models" class="level2">
 <h2 class="anchored" data-anchor-id="interpreting-models">Interpreting Models</h2>
 <p>For both models, citizenship is the first decision rule that the tree makes when splitting the data. The node separated with noncitizens having a 67% insurance rate compared to citizens with 92% insurance rate. It seems that citizenship is the single main determinant for people having health insurance. Interestingly enough for both models, neither disability nor hispanic classification were relevant determinants for the tree splits.</p>
-<p>The second split for Model 1 under noncitizens looks at race. The group classified as Other/Two or More Races has a lower insurance rate (54% vs 81% for Asian/Black/White). The tree then divides the Other/Two or More Races by education, so those with higher education have a higher predicted insurance rate.</p>
-<p>For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment with race removed. Those noncitizens with less than high school or some college are 45% more likely to be uninsured. Then the third split looks at the income-to-poverty ratio, where 47% of those who are below 439% of the poverty threshold are more likely to be uninsured.</p>
-<p>Model 1 correctly classified 89.6% of the 12,547 records in the test data. Model 1 only correctly identified 11.1% of the uninsured population and 99% the insured population.</p>
-<p>Model 2 correctly identified 89.3% of the test data, while only correctly identifying 5% of the uninsured population and 99% of the insured population.</p>
-<p>Because the difference in model accuracy is exactly 0.3%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam’s Razor, that extra 0.3% of added accuracy may not be worth the model complexity. However, Model 1 still caught more uninsured people (149 vs 67) at the cost of 46 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (&gt;1000), which means a significant portion of the uninsured population could be missed.</p>
+<p>The second split for Model 1 under noncitizens looks at education. Those with higher education have a higher predicted insurance rate. Race follows in the third node for noncitizens without health insurance. The group classified as Other/Two or More Races has a lower insurance rate.</p>
+<p>For Model 2, citizenship is still an important predictor, but now the second split looks at educational attainment as well. The noncitizens with less than high school or some college are more likely to be uninsured than those with higher education. Now with race removed, the third split occurs at the income-to-poverty ratio, where those who are below 439% of the poverty threshold are more likely to be uninsured.</p>
+<p>Model 1 correctly classified 89.8% of the 12,547 records in the test data. Model 1 only correctly identified 16% of the uninsured population and 99% the insured population.</p>
+<p>Model 2 correctly identified 89.4% of the test data, while only correctly identifying 19% of the uninsured population and 99% of the insured population.</p>
+<p>Because the difference in model accuracy is exactly 0.4%, it may not be worth running the first model, which includes all predictors (age, employment, disability, income to poverty ratio, race, hispanic, citizenship, and education). Considering Occam’s Razor, that extra 0.4% of added accuracy may not be worth the model complexity. In addition to that, Model 2 caught more uninsured people (40 more) at the cost of 88 more false positives, which would be preferable in terms of an outreach perspective. It would be more risky to neglect the population than to make a few false alarms for people who already have insurance. The false negatives for both models were unfortunately high (&gt;1000), which means a significant portion of the uninsured population could be missed.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>chi_labels <span class="ot">&lt;-</span> ne_pumas <span class="sc">|&gt;</span></span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
@@ -920,11 +920,11 @@ node), split, n, loss, yval, (yprob)
 <pre><code># A tibble: 5 × 3
   NAMELSAD20                                             weighted_pop percentage
   &lt;chr&gt;                                                         &lt;dbl&gt;      &lt;dbl&gt;
-1 Chicago City (Southwest)--South Lawndale, Brighton Pa…         2155      20.8 
-2 Chicago City (West)--Belmont Cragin, Humboldt Park, H…         1688      16.3 
-3 Chicago City (Southwest)--Ashburn, Garfield Ridge, We…         1536      14.8 
-4 Chicago City (South)--Chicago Lawn, Greater Grand Cro…          914       8.83
-5 Chicago City (Northwest)--Logan Square, Irving Park &amp;…          688       6.64</code></pre>
+1 Chicago City (West)--Belmont Cragin, Humboldt Park, H…         1634      18.6 
+2 Chicago City (Southwest)--South Lawndale, Brighton Pa…         1020      11.6 
+3 Chicago City (South)--Chicago Lawn, Greater Grand Cro…          967      11.0 
+4 Chicago City (Southwest)--Ashburn, Garfield Ridge, We…          862       9.81
+5 Chicago City (Southwest)--New City, Lower West Side, …          758       8.63</code></pre>
 </div>
 </div>
 </section>

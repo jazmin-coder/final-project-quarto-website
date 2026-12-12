@@ -2,7 +2,7 @@
 title: "PUMS Data Dictionary 2020-2024"
 ---
 
-<https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2020-2024.pdf>
+[Link to PUMS data dictionary on census.gov](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2020-2024.pdf){.uri}
 
 1.  RAC1P (categorical): Recoded detailed race code
 
