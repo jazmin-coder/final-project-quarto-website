@@ -1,0 +1,36 @@
+---
+title: "Reflection Memo"
+format: html
+---
+
+**Civic Problem Addressed**
+
+Health insurance is essential for health care, yet coverage varies significantly across Chicago's diverse communities based on income, employment, education, age, and citizenship status. This project identifies which traits best distinguish insured from uninsured Chicago adults to help health departments and clinics target outreach effectively.
+
+**Steps to reach findings**
+
+Using U.S. Census Bureau ACS microdata on Chicago adults, I analyzed age, income relative to the poverty line, employment, education, disability, race, Hispanic origin, and citizenship. I applied a decision tree model, which sequentially splits data using yes-or-no questions, to group units by their uninsured rates. I ran and tested two models to determine which was better at predicting. Model 1 included all characteristics, while Model 2 omitted race, disability, and employment to test a simpler approach.
+
+Citizenship was the primary deciding factor on insurance. Citizenship was the strongest split in both models, with 67% of noncitizens insured versus 92% of citizens. Education and income were the next important factors for noncitizens. Model 1 next split noncitizens by education, then by race. Model 2 (omitting race) split on education, then on income. Disability and Hispanic origin did not drive main splits in either model. Lower-income, less-educated noncitizens had the largest coverage gaps. These groups had disproportionately higher uninsured rates than Chicago overall.
+
+Overall, the models had a high level of accuracy but predominantly overlooked uninsured individuals. About 87 percent of Chicago adults in the data are insured, and 13 percent are not. Because insured people make up the large majority, the models could have scored high simply by assigning "insured" to everyone. Both models successfully identified nearly 99% of insured individuals, yet Model 1 detected only about 16% of uninsured people, while Model 2 found approximately 19%. The models were effective at describing high-uninsured demographic groups.
+
+The simpler model performed just as well as the full model. Model 2 was only 0.4 percentage points less accurate than Model 1, identified 40 more uninsured people, and identified 88 more insured people. For outreach, this tradeoff is acceptable since missing uninsured individuals is costlier than a few extra contacts.
+
+**Equity and fairness concerns**
+
+There were several equity and fairness concerns, such as having imbalanced data. Uninsured people are a small group in the data, so the models were biased to often predict "insured". This results in the test set for each model missing over 1,000 uninsured people, meaning outreach based on these models would overlook many individuals. I evaluated the models based on how many uninsured people they identified and how accurate their predictions were, rather than just their overall accuracy.
+
+Because so many people were missed as uninsured, it could be that the factors in our models don’t fully explain why someone might be uninsured. There could be missing factors in the data, such as the type of employer, language barriers, accessibility issues, and awareness of enrollment options. 
+
+Citizenship was the strongest predictor of insurance status, creating an ethical dilemma in its use. It could stigmatize noncitizen communities, and in today's political climate, outreach focused on this group could put individuals at risk. I tried removing citizenship from the model, but it then lost predictive power. Requiring citizenship is simply one of the structural barriers to coverage, such as rules governing public programs.
+
+The survey safeguards privacy by only identifying locations at the level of a "Public Use Microdata Area," which includes at least 100,000 people across several communities. This means no individual can be identified. However, the downside is that these findings describe broad areas and demographic groups instead of specific neighborhoods.
+
+**Policy Implications**
+
+- Target outreach to the groups with the largest gaps, especially lower-income adults who are not citizens and have less formal education, using trusted community organizations and free health clinics.
+
+- Make enrollment help accessible, including multilingual materials and assistance that does not require the person to disclose more than necessary.
+
+- Protect people in how this information is used. Findings should guide services and funding, never be used to single out individuals or communities, and outreach plans should be reviewed for safety risks.

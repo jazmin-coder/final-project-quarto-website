@@ -10,6 +10,8 @@ website:
         text: Home
       - href: about.qmd
         text: Data Dictionary
+      - href: Reflection Memo.qmd
+        text: Reflection Memo
   sidebar:
     style: docked
     search: true
